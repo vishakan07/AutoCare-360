@@ -451,10 +451,15 @@ export const LoginPage: React.FC = () => {
                 <div className="space-y-3.5">
                   {selectedRole === 'CUSTOMER' && (
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                        Select Customer Identity:
-                      </label>
-                      <div className="space-y-1.5">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-semibold text-slate-300">
+                          Select Customer Profile:
+                        </label>
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          {customers.length} registered users
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
                         {customers.map((c) => {
                           const isCustActive = tempCustomerId === c.id;
                           const custVehs = vehicles.filter((v) => v.customerId === c.id);
@@ -469,12 +474,15 @@ export const LoginPage: React.FC = () => {
                                   : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:bg-slate-800'
                               }`}
                             >
-                              <div className="min-w-0">
-                                <p className="text-xs font-bold truncate leading-tight">{c.name}</p>
-                                <p className="text-[10px] text-slate-400">{c.phone} • {c.address.split(',')[0]}</p>
+                              <div className="min-w-0 pr-2">
+                                <p className="text-xs font-bold truncate leading-tight flex items-center gap-1.5">
+                                  <span>{c.name}</span>
+                                  <span className="text-[10px] font-mono text-slate-400 font-normal">({c.id})</span>
+                                </p>
+                                <p className="text-[10px] text-slate-400 truncate">{c.phone} • {c.address.split(',')[0]}</p>
                               </div>
                               <span className="text-[10px] font-mono font-semibold text-blue-400 bg-blue-950/60 px-1.5 py-0.5 rounded shrink-0">
-                                {custVehs.length} vehicles
+                                {custVehs.length} {custVehs.length === 1 ? 'vehicle' : 'vehicles'}
                               </span>
                             </button>
                           );
@@ -485,10 +493,15 @@ export const LoginPage: React.FC = () => {
 
                   {selectedRole === 'TECHNICIAN' && (
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                        Select Specialist Technician:
-                      </label>
-                      <div className="space-y-1.5">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-semibold text-slate-300">
+                          Select Specialist Technician:
+                        </label>
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          {technicians.length} specialists
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
                         {technicians.map((t) => {
                           const isTechActive = tempTechId === t.id;
                           return (
@@ -502,9 +515,9 @@ export const LoginPage: React.FC = () => {
                                   : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:bg-slate-800'
                               }`}
                             >
-                              <div className="min-w-0">
+                              <div className="min-w-0 pr-2">
                                 <p className="text-xs font-bold truncate leading-tight">{t.name} ({t.id})</p>
-                                <p className="text-[10px] text-slate-400">{t.skills.join(', ')}</p>
+                                <p className="text-[10px] text-slate-400 truncate">{t.skills.join(', ')}</p>
                               </div>
                               <span className="text-[10px] font-mono font-semibold text-amber-400 bg-amber-950/60 px-1.5 py-0.5 rounded shrink-0">
                                 ★ {t.rating}

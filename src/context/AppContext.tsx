@@ -147,6 +147,35 @@ function loadFromStorage<T>(key: string, defaultValue: T): T {
   }
 }
 
+function loadAndMergeArray<T extends { id: string }>(key: string, initialItems: T[]): T[] {
+  try {
+    const item = localStorage.getItem(key);
+    if (!item) return initialItems;
+    const stored = JSON.parse(item);
+    if (!Array.isArray(stored)) return initialItems;
+
+    const existingIds = new Set(stored.map((i: any) => i.id));
+    const newItems = initialItems.filter((i) => !existingIds.has(i.id));
+    return [...stored, ...newItems];
+  } catch (error) {
+    console.error(`Error merging ${key} from localStorage`, error);
+    return initialItems;
+  }
+}
+
+function loadAndMergeRecord<T>(key: string, initialRecords: Record<string, T>): Record<string, T> {
+  try {
+    const item = localStorage.getItem(key);
+    if (!item) return initialRecords;
+    const stored = JSON.parse(item);
+    if (typeof stored !== 'object' || stored === null) return initialRecords;
+    return { ...initialRecords, ...stored };
+  } catch (error) {
+    console.error(`Error merging ${key} record from localStorage`, error);
+    return initialRecords;
+  }
+}
+
 function saveToStorage<T>(key: string, value: T): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -165,28 +194,28 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   );
 
   const [customers, setCustomers] = useState<Customer[]>(() =>
-    loadFromStorage(STORAGE_KEYS.CUSTOMERS, INITIAL_CUSTOMERS)
+    loadAndMergeArray(STORAGE_KEYS.CUSTOMERS, INITIAL_CUSTOMERS)
   );
   const [vehicles, setVehicles] = useState<Vehicle[]>(() =>
-    loadFromStorage(STORAGE_KEYS.VEHICLES, INITIAL_VEHICLES)
+    loadAndMergeArray(STORAGE_KEYS.VEHICLES, INITIAL_VEHICLES)
   );
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>(() =>
-    loadFromStorage(STORAGE_KEYS.REQUESTS, INITIAL_SERVICE_REQUESTS)
+    loadAndMergeArray(STORAGE_KEYS.REQUESTS, INITIAL_SERVICE_REQUESTS)
   );
   const [inspections, setInspections] = useState<Record<string, Inspection>>(() =>
-    loadFromStorage(STORAGE_KEYS.INSPECTIONS, INITIAL_INSPECTIONS)
+    loadAndMergeRecord(STORAGE_KEYS.INSPECTIONS, INITIAL_INSPECTIONS)
   );
   const [estimates, setEstimates] = useState<Record<string, Estimate>>(() =>
-    loadFromStorage(STORAGE_KEYS.ESTIMATES, INITIAL_ESTIMATES)
+    loadAndMergeRecord(STORAGE_KEYS.ESTIMATES, INITIAL_ESTIMATES)
   );
   const [technicians, setTechnicians] = useState<Technician[]>(() =>
-    loadFromStorage(STORAGE_KEYS.TECHNICIANS, INITIAL_TECHNICIANS)
+    loadAndMergeArray(STORAGE_KEYS.TECHNICIANS, INITIAL_TECHNICIANS)
   );
   const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
-    loadFromStorage(STORAGE_KEYS.NOTIFICATIONS, INITIAL_NOTIFICATIONS)
+    loadAndMergeArray(STORAGE_KEYS.NOTIFICATIONS, INITIAL_NOTIFICATIONS)
   );
   const [serviceHistory, setServiceHistory] = useState<ServiceHistoryRecord[]>(() =>
-    loadFromStorage(STORAGE_KEYS.HISTORY, INITIAL_SERVICE_HISTORY)
+    loadAndMergeArray(STORAGE_KEYS.HISTORY, INITIAL_SERVICE_HISTORY)
   );
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
