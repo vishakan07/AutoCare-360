@@ -1,0 +1,6 @@
+{
+  "name": "AutoCare 360",
+  "description": "AutoCare 360 is an intelligent vehicle health and service lifecycle management platform with digital inspection, estimates, health diagnosis, technician matching, and SLA tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
